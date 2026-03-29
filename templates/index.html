@@ -21,9 +21,43 @@
         <p>Отмечайте изученные песни и слова</p>
     </div>
 </div>
+
 {% if user_email %}
     <h3>Вы вошли как: {{ user_email }}</h3>
+
+    {% if recommendations %}
+    <div style="margin-top: 30px;">
+        <h3>✨ Рекомендовано для вас</h3>
+        <p>Подборка песен на основе вашей активности.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px;">
+            {% for rec in recommendations %}
+            <div class="song-card">
+                <div class="song-title">
+                    <a href="/song/{{ rec.song_id }}" style="text-decoration:none; color:#333;">
+                        {{ rec.title }}
+                    </a>
+                </div>
+                <div class="song-artist">Исполнитель: {{ rec.artist }}</div>
+                <div>
+                    <span class="language-badge">
+                        {{ rec.language }}
+                    </span>
+                    {% if rec.difficulty %}
+                    <span class="difficulty-{{ rec.difficulty }}">
+                        Уровень: {{ rec.difficulty }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div style="margin-top: 8px; font-size: 13px; color: #555;">
+                    Причина рекомендации: {{ rec.reason }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 {% endif %}
+
 <div style="margin-top: 30px; text-align: center;">
     <a href="/songs" class="btn" style="display: inline-block;">Начать изучение</a>
 </div>

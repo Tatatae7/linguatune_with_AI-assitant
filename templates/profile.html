@@ -7,7 +7,7 @@
     <h1 style="color: #2c3e50; margin-bottom: 30px; border-bottom: 2px solid #4a6ee0; padding-bottom: 15px;">
         👤 Мой профиль
     </h1>
-    
+
     {% if message %}
     <div class="alert" style="padding: 15px; border-radius: 8px; margin-bottom: 25px;
         {% if message_type == 'success' %}
@@ -20,7 +20,7 @@
         {{ message }}
     </div>
     {% endif %}
-    
+
     <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 40px; margin-bottom: 40px;">
         <!-- Левая колонка: Информация -->
         <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
@@ -141,7 +141,31 @@
             </div>
         </div>
     </div>
-    
+
+    <!-- Достижения пользователя -->
+    <div id="achievements-section" style="margin-top: 40px;">
+        <h2 style="color: #2c3e50; margin-bottom: 20px; border-bottom: 2px solid #4a6ee0; padding-bottom: 15px;">
+            🏆 Мои достижения
+        </h2>
+        <div id="achievements-loading" style="text-align: center; padding: 40px; color: #7f8c8d;">
+            <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #f5576c;
+                border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;
+                margin: 0 auto 15px;"></div>
+            <p>Загрузка достижений...</p>
+        </div>
+        <div id="achievements-content" style="display: none;">
+            <div style="margin-bottom: 20px;">
+                <p style="color: #7f8c8d;">Разблокировано: <strong id="achievements-count" style="color: #2c3e50;">-</strong></p>
+                <div style="background: #e0e0e0; border-radius: 10px; height: 20px; overflow: hidden;">
+                    <div id="achievements-progress" style="background: linear-gradient(90deg, #f5576c, #f093fb);
+                        height: 100%; width: 0%; transition: width 0.5s;"></div>
+                </div>
+            </div>
+            <div id="achievements-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
+            </div>
+        </div>
+    </div>
+
     <div style="text-align: center; margin-top: 30px;">
         <a href="/" style="color: #4a6ee0; text-decoration: none; font-weight: bold;">
             ← На главную
@@ -159,6 +183,11 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
 input:focus, select:focus {
     border-color: #4a6ee0 !important;
     outline: none;
@@ -172,5 +201,123 @@ button:hover {
 a:hover {
     opacity: 0.8;
 }
+
+.achievement-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    border-left: 4px solid #e0e0e0;
+}
+
+.achievement-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.achievement-card.unlocked {
+    border-left-color: #f5576c;
+    background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+}
+
+.achievement-card.locked {
+    opacity: 0.6;
+    filter: grayscale(50%);
+}
+
+.achievement-level {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.level-bronze { background: #cd7f32; color: white; }
+.level-silver { background: #c0c0c0; color: #333; }
+.level-gold { background: #ffd700; color: #333; }
+.level-platinum { background: #e5e4e2; color: #333; }
 </style>
+
+<script>
+const USER_ID = {{ user_id | default('null') }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (USER_ID && USER_ID !== 'null') {
+        loadUserAchievements();
+    }
+});
+
+async function loadUserAchievements() {
+    try {
+        const response = await fetch(`/api/achievements/user/${USER_ID}`);
+        if (!response.ok) throw new Error('Failed to load achievements');
+        
+        const data = await response.json();
+        const achievements = data.achievements || [];
+        
+        const unlocked = achievements.filter(a => a.is_unlocked);
+        const total = achievements.length;
+        
+        document.getElementById('achievements-count').textContent = `${unlocked.length} из ${total}`;
+        
+        const progressPercent = total > 0 ? (unlocked.length / total) * 100 : 0;
+        document.getElementById('achievements-progress').style.width = progressPercent + '%';
+        
+        const grid = document.getElementById('achievements-grid');
+        grid.innerHTML = achievements.map(ach => renderAchievementCard(ach)).join('');
+        
+        document.getElementById('achievements-loading').style.display = 'none';
+        document.getElementById('achievements-content').style.display = 'block';
+    } catch (error) {
+        console.error('Error loading achievements:', error);
+        document.getElementById('achievements-loading').innerHTML = 
+            '<p style="color: #e74c3c;">Не удалось загрузить достижения</p>';
+    }
+}
+
+function renderAchievementCard(ach) {
+    const icon = {
+        'progress': '📈',
+        'streak': '🔥',
+        'skill': '⭐',
+        'social': '👥'
+    }[ach.achievement_category] || '🏆';
+    
+    const levelName = {
+        'bronze': 'Бронза',
+        'silver': 'Серебро',
+        'gold': 'Золото',
+        'platinum': 'Платина'
+    }[ach.achievement_level];
+    
+    const progressPercent = ach.progress_target > 0 
+        ? (ach.progress_current / ach.progress_target) * 100 
+        : 0;
+    
+    return `
+        <div class="achievement-card ${ach.is_unlocked ? 'unlocked' : 'locked'}">
+            <div style="font-size: 36px; margin-bottom: 10px;">${icon}</div>
+            <div style="font-weight: bold; color: #2c3e50; margin-bottom: 8px;">${ach.achievement_name}</div>
+            <div style="color: #7f8c8d; font-size: 14px; margin-bottom: 10px;">${ach.achievement_description}</div>
+            ${!ach.is_unlocked ? `
+                <div style="background: #e0e0e0; border-radius: 5px; height: 8px; overflow: hidden;">
+                    <div style="background: linear-gradient(90deg, #f5576c, #f093fb);
+                        height: 100%; width: ${progressPercent}%;"></div>
+                </div>
+                <div style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">
+                    ${ach.progress_current} / ${ach.progress_target}
+                </div>
+            ` : `
+                <div style="color: #27ae60; font-weight: bold; margin-top: 10px;">
+                    ✓ Разблокировано
+                </div>
+            `}
+            <span class="achievement-level level-${ach.achievement_level}">${levelName}</span>
+        </div>
+    `;
+}
+</script>
 {% endblock %}

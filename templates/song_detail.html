@@ -45,6 +45,33 @@
     </div>
 </div>
 
+{% if similar_songs %}
+<div style="margin-top: 30px;">
+    <h3>🔁 Похожие песни</h3>
+    <p style="color:#555; font-size: 14px;">Подборка сформирована AI-компонентом на основе этой песни и вашей истории.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px;">
+        {% for rec in similar_songs %}
+        <div class="song-card">
+            <div class="song-title">
+                <a href="/song/{{ rec.song_id }}" style="text-decoration:none; color:#333;">
+                    {{ rec.title }}
+                </a>
+            </div>
+            <div class="song-artist">Исполнитель: {{ rec.artist }}</div>
+            <div>
+                <span class="language-badge">
+                    {{ rec.language }}
+                </span>
+            </div>
+            <div style="margin-top: 8px; font-size: 13px; color: #555;">
+                Причина: {{ rec.similarity_reason }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 <div style="margin-top: 20px;">
     {% if user_email %}
         {% if not song.is_learned %}

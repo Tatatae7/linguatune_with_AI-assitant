@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}AI-Рекомендации - LinguaTune{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <h1 style="color: #2c3e50; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+        🤖 AI-Рекомендации песен
+    </h1>
+    <p style="color: #7f8c8d; margin-bottom: 30px;">
+        Персональные рекомендации на основе вашей истории изучения
+    </p>
+
+    {% if not recommendations %}
+        <div style="background: #f8f9fa; padding: 40px; border-radius: 15px; text-align: center;">
+            <div style="font-size: 64px; margin-bottom: 20px;">🎵</div>
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">Нет рекомендаций</h3>
+            <p style="color: #7f8c8d;">
+                Изучите несколько песен, чтобы мы могли подобрать персональные рекомендации
+            </p>
+            <a href="/songs" class="btn" style="display: inline-block; margin-top: 20px;">
+                Перейти к песням
+            </a>
+        </div>
+    {% else %}
+        <!-- Информация о выдаче -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    padding: 20px; border-radius: 15px; color: white; margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin: 0 0 5px 0;">📊 Рекомендации сгенерированы</h3>
+                    <p style="margin: 0; opacity: 0.9; font-size: 14px;">
+                        На основе ваших изученных песен и предпочтений
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 24px; font-weight: bold;">{{ recommendations|length }}</div>
+                    <div style="font-size: 12px; opacity: 0.9;">песен</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список рекомендаций -->
+        <div style="display: grid; gap: 15px;">
+            {% for rec in recommendations %}
+            <div class="recommendation-card" 
+                 style="background: white; padding: 20px; border-radius: 15px; 
+                        box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+                        border-left: 5px solid {% if rec.similarity_score >= 0.9 %}#43e97b{% elif rec.similarity_score >= 0.8 %}#4facfe{% else %}#667eea{% endif %};
+                        transition: transform 0.3s, box-shadow 0.3s;"
+                 onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.12)'"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 3px 15px rgba(0,0,0,0.08)'">
+                
+                <div style="display: flex; justify-content: space-between; align-items: start; gap: 20px;">
+                    <div style="flex: 1;">
+                        <h3 style="color: #2c3e50; margin: 0 0 5px 0; font-size: 18px;">
+                            {{ rec.title }}
+                        </h3>
+                        <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px;">
+                            🎤 {{ rec.artist }}
+                        </p>
+                        
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                            <span style="background: #e8f5e8; color: #27ae60; padding: 4px 12px; 
+                                        border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                {% if rec.language == 'en' %}🇬🇧{% elif rec.language == 'es' %}🇪🇸{% elif rec.language == 'fr' %}🇫🇷{% elif rec.language == 'de' %}🇩🇪{% else %}🌍{% endif %}
+                                {{ rec.language }}
+                            </span>
+                            <span style="background: {% if rec.difficulty == 'beginner' %}#d4edda{% elif rec.difficulty == 'intermediate' %}#fff3cd{% else %}#f8d7da{% endif %}; 
+                                        color: {% if rec.difficulty == 'beginner' %}#155724{% elif rec.difficulty == 'intermediate' %}#856404{% else %}#721c24{% endif %}; 
+                                        padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                {% if rec.difficulty == 'beginner' %}🌱 Новичок{% elif rec.difficulty == 'intermediate' %}📈 Средний{% else %}🔥 Продвинутый{% endif %}
+                            </span>
+                            <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                        color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                🎯 {{ (rec.similarity_score * 100)|round }}% совпадение
+                            </span>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 15px;">
+                            <p style="color: #555; margin: 0; font-size: 13px;">
+                                💡 <strong>Почему рекомендуем:</strong> {{ rec.reason }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; min-width: 120px;">
+                        <a href="/song/{{ rec.song_id }}"
+                           style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                  color: white; padding: 12px 25px; border-radius: 10px;
+                                  text-decoration: none; font-weight: bold; margin-bottom: 10px;
+                                  transition: transform 0.2s;"
+                           onmouseover="this.style.transform='scale(1.05)'"
+                           onmouseout="this.style.transform='scale(1)'">
+                            🎵 Слушать
+                        </a>
+                        <br>
+                        <a href="/learn/{{ rec.song_id }}"
+                           class="learn-btn"
+                           data-song-id="{{ rec.song_id }}"
+                           data-rec-index="{{ loop.index0 }}"
+                           style="display: inline-block; background: #43e97b; color: white;
+                                  padding: 8px 20px; border-radius: 8px;
+                                  text-decoration: none; font-size: 13px; font-weight: bold;
+                                  transition: all 0.2s;"
+                           onmouseover="this.style.opacity='0.9'"
+                           onmouseout="this.style.opacity='1'">
+                            ✅ Изучить
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Индикатор схожести -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <span style="font-size: 12px; color: #7f8c8d;">Релевантность</span>
+                        <span style="font-size: 12px; font-weight: bold; color: #667eea;">{{ (rec.similarity_score * 100)|round }}%</span>
+                    </div>
+                    <div style="background: #e0e0e0; border-radius: 5px; height: 6px; overflow: hidden;">
+                        <div style="background: linear-gradient(90deg, {% if rec.similarity_score >= 0.9 %}#43e97b{% elif rec.similarity_score >= 0.8 %}#4facfe{% else %}#667eea{% endif %});
+                                    height: 100%; width: {{ (rec.similarity_score * 100)|round }}%; transition: width 0.5s;"></div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Кнопка обновления -->
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="refreshRecommendations()"
+                    style="background: white; color: #667eea; border: 2px solid #667eea;
+                           padding: 12px 30px; border-radius: 10px; cursor: pointer;
+                           font-size: 14px; font-weight: bold; transition: all 0.3s;"
+                    onmouseover="this.style.background='#667eea'; this.style.color='white'"
+                    onmouseout="this.style.background='white'; this.style.color='#667eea'">
+                🔄 Обновить рекомендации
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.recommendation-card {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.recommendation-card:nth-child(1) { animation-delay: 0.1s; }
+.recommendation-card:nth-child(2) { animation-delay: 0.2s; }
+.recommendation-card:nth-child(3) { animation-delay: 0.3s; }
+.recommendation-card:nth-child(4) { animation-delay: 0.4s; }
+.recommendation-card:nth-child(5) { animation-delay: 0.5s; }
+
+.card-learned {
+    opacity: 0.3;
+    pointer-events: none;
+    filter: grayscale(100%);
+    transition: all 0.5s ease;
+}
+</style>
+
+<script>
+const RECOMMENDATIONS_USER_ID = {{ user_id | default('null') }};
+
+// Обработка клика по кнопке "Изучить" - просто редирект
+document.querySelectorAll('.learn-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        const songId = this.getAttribute('data-song-id');
+        const card = this.closest('.recommendation-card');
+        
+        console.log('🎵 Learn clicked, song:', songId);
+        
+        // Визуально помечаем песню
+        this.textContent = '⏳...';
+        this.style.background = '#ccc';
+        
+        // Помечаем карточку
+        if (card) {
+            card.classList.add('card-learned');
+        }
+        
+        // Просто переходим по ссылке - сервер сам всё обработает
+        // и перенаправит на /songs?updated=1
+        window.location.href = this.getAttribute('href');
+    });
+});
+
+// Функция обновления рекомендаций
+function refreshRecommendations() {
+    console.log('🔄 Refreshing recommendations...');
+    
+    const btn = document.querySelector('button[onclick="refreshRecommendations()"]');
+    if (btn) {
+        btn.textContent = '⏳ Обновление...';
+        btn.disabled = true;
+    }
+    
+    // Перезагружаем страницу с параметром для новых рекомендаций
+    window.location.href = '/recommendations?refresh=' + Date.now();
+}
+
+// Автообновление AI-панели при загрузке
+window.addEventListener('load', function() {
+    setTimeout(function() {
+        if (typeof window.refreshAiSidebar === 'function') {
+            window.refreshAiSidebar();
+        }
+    }, 1000);
+});
+</script>
+{% endblock %}

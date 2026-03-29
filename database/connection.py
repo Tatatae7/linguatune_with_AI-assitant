@@ -1,4 +1,5 @@
 from sqlmodel import SQLModel, Session, create_engine
+from typing import Generator
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

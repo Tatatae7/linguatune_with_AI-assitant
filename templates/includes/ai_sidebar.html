@@ -1,0 +1,250 @@
+{# templates/includes/ai_sidebar.html #}
+<!-- AI-панель: Аналитика и Достижения -->
+<div class="ai-sidebar" style="position: fixed; right: 20px; top: 140px; width: 280px; 
+     background: white; border-radius: 15px; 
+     box-shadow: -5px 5px 20px rgba(0,0,0,0.15);
+     max-height: calc(100vh - 160px); overflow-y: auto; z-index: 1000;
+     border: 1px solid #e0e0e0;">
+    
+    <!-- Заголовок с кнопкой сворачивания -->
+    <div style="display: flex; justify-content: space-between; align-items: center;
+                padding: 15px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border-radius: 15px 15px 0 0; color: white;">
+        <h3 style="margin: 0; font-size: 16px;">🤖 AI-Ассистент</h3>
+        <button onclick="toggleAiSidebar()" style="background: none; border: none; 
+                color: white; cursor: pointer; font-size: 20px;">✕</button>
+    </div>
+    
+    <!-- Секция аналитики -->
+    <div id="ai-sidebar-analytics" style="padding: 20px;">
+        <div id="ai-sidebar-loading" style="text-align: center; padding: 20px; color: #7f8c8d;">
+            <div class="spinner" style="border: 3px solid #f3f3f3; border-top: 3px solid #4a6ee0;
+                border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite;
+                margin: 0 auto 10px;"></div>
+            <p style="font-size: 14px;">Загрузка...</p>
+        </div>
+        
+        <div id="ai-sidebar-content" style="display: none;">
+            <!-- Карточки статистики -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    padding: 15px; border-radius: 10px; color: white; text-align: center;">
+                    <div style="font-size: 20px;">🎯</div>
+                    <div style="font-size: 18px; font-weight: bold;" id="sidebar-level">-</div>
+                    <div style="font-size: 11px; opacity: 0.9;">Уровень</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                    padding: 15px; border-radius: 10px; color: white; text-align: center;">
+                    <div style="font-size: 20px;">⭐</div>
+                    <div style="font-size: 18px; font-weight: bold;" id="sidebar-exp">-</div>
+                    <div style="font-size: 11px; opacity: 0.9;">Опыт</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                    padding: 15px; border-radius: 10px; color: white; text-align: center;">
+                    <div style="font-size: 20px;">🔥</div>
+                    <div style="font-size: 18px; font-weight: bold;" id="sidebar-streak">-</div>
+                    <div style="font-size: 11px; opacity: 0.9;">Серия</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+                    padding: 15px; border-radius: 10px; color: white; text-align: center;">
+                    <div style="font-size: 20px;">🎵</div>
+                    <div style="font-size: 18px; font-weight: bold;" id="sidebar-songs">-</div>
+                    <div style="font-size: 11px; opacity: 0.9;">Песен</div>
+                </div>
+            </div>
+            
+            <!-- Детали -->
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Слов выучено</p>
+                <p style="font-size: 16px; font-weight: bold; color: #2c3e50; margin: 0;" id="sidebar-words">-</p>
+            </div>
+            
+            <!-- Прогресс до следующего уровня -->
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">До следующего уровня</p>
+                <div style="background: #e0e0e0; border-radius: 5px; height: 10px; overflow: hidden;">
+                    <div id="sidebar-level-progress" style="background: linear-gradient(90deg, #667eea, #764ba2);
+                        height: 100%; width: 0%; transition: width 0.3s;"></div>
+                </div>
+                <p style="font-size: 11px; color: #7f8c8d; margin-top: 5px; text-align: right;" id="sidebar-level-info">0 / 1000 XP</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Секция достижений -->
+    <div id="ai-sidebar-achievements" style="padding: 0 20px 20px; border-top: 1px solid #eee;">
+        <h4 style="color: #2c3e50; margin: 15px 0 10px; font-size: 14px;">🏆 Последние достижения</h4>
+        <div id="sidebar-achievements-list" style="max-height: 200px; overflow-y: auto;">
+            <p style="font-size: 12px; color: #7f8c8d; text-align: center;">Загрузка...</p>
+        </div>
+        <a href="/profile" style="display: block; text-align: center; padding: 10px; 
+           color: #4a6ee0; text-decoration: none; font-size: 13px; font-weight: bold;
+           margin-top: 10px; border: 2px solid #eaeaea; border-radius: 8px;">
+            Все достижения →
+        </a>
+    </div>
+    
+    <!-- Кнопка рекомендаций -->
+    <div style="padding: 0 20px 20px; border-top: 1px solid #eee;">
+        <a href="/recommendations" 
+           style="display: block; text-align: center; padding: 15px; 
+                  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                  color: white; text-decoration: none; font-size: 14px; font-weight: bold;
+                  border-radius: 10px; transition: transform 0.3s, box-shadow 0.3s;"
+           onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(102,126,234,0.4)'"
+           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+            ✨ Получить рекомендации
+        </a>
+        <p style="font-size: 11px; color: #7f8c8d; text-align: center; margin-top: 8px;">
+            AI подберёт песни для вас
+        </p>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.ai-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ai-sidebar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0 0 0 10px;
+}
+
+.ai-sidebar::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.ai-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+</style>
+
+<script>
+(function() {
+    const SIDEBAR_USER_ID = {{ user_id | default('null') }};
+    console.log('🤖 AI Sidebar script loaded, USER_ID:', SIDEBAR_USER_ID);
+    
+    if (!SIDEBAR_USER_ID || SIDEBAR_USER_ID === 'null') {
+        console.log('❌ No user ID, skipping AI sidebar init');
+        return;
+    }
+    
+    // Функция обновления аналитики
+    window.loadSidebarAnalytics = function() {
+        console.log('📊 loadSidebarAnalytics called for user', SIDEBAR_USER_ID);
+        fetch(`/api/analytics/user/${SIDEBAR_USER_ID}/summary?t=${Date.now()}`)
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(data => {
+                console.log('✅ Analytics loaded:', data);
+                
+                document.getElementById('sidebar-level').textContent = data.level || 1;
+                document.getElementById('sidebar-exp').textContent = data.experience_points || 0;
+                document.getElementById('sidebar-streak').textContent = data.current_streak_days || 0;
+                document.getElementById('sidebar-songs').textContent = data.total_songs_learned || 0;
+                document.getElementById('sidebar-words').textContent = data.total_words_learned || 0;
+                
+                const currentExp = data.experience_points || 0;
+                const prevLevelExp = ((data.level || 1) - 1) * 1000;
+                const progressInLevel = currentExp - prevLevelExp;
+                const progressPercent = Math.min((progressInLevel / 1000) * 100, 100);
+                
+                document.getElementById('sidebar-level-progress').style.width = progressPercent + '%';
+                document.getElementById('sidebar-level-info').textContent = `${progressInLevel} / 1000 XP`;
+                
+                document.getElementById('ai-sidebar-loading').style.display = 'none';
+                document.getElementById('ai-sidebar-content').style.display = 'block';
+            })
+            .catch(e => console.error('❌ Analytics error:', e));
+    };
+    
+    // Функция обновления достижений
+    window.loadSidebarAchievements = function() {
+        console.log('🏆 loadSidebarAchievements called');
+        fetch(`/api/achievements/user/${SIDEBAR_USER_ID}?t=${Date.now()}`)
+            .then(r => r.json())
+            .then(data => {
+                const achievements = data.achievements || [];
+                const unlocked = achievements.filter(a => a.is_unlocked).slice(0, 3);
+                console.log('✅ Achievements loaded:', unlocked.length, 'unlocked');
+                
+                const container = document.getElementById('sidebar-achievements-list');
+                if (unlocked.length === 0) {
+                    container.innerHTML = '<p style="font-size: 12px; color: #7f8c8d; text-align: center;">Нет разблокированных достижений</p>';
+                    return;
+                }
+                
+                const icons = { 'progress': '📈', 'streak': '🔥', 'skill': '⭐', 'social': '👥' };
+                const colors = { 'bronze': '#cd7f32', 'silver': '#c0c0c0', 'gold': '#ffd700', 'platinum': '#e5e4e2' };
+                
+                container.innerHTML = unlocked.map(ach => `
+                    <div style="display: flex; align-items: center; padding: 8px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px;">
+                        <div style="font-size: 20px; margin-right: 10px;">${icons[ach.achievement_category] || '🏆'}</div>
+                        <div style="flex: 1;">
+                            <p style="font-size: 12px; font-weight: bold; color: #2c3e50; margin: 0;">${ach.achievement_name}</p>
+                            <span style="font-size: 10px; color: ${colors[ach.achievement_level] || '#999'}; font-weight: bold;">● ${ach.achievement_level}</span>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(e => console.error('❌ Achievements error:', e));
+    };
+    
+    // Глобальная функция обновления
+    window.refreshAiSidebar = function() {
+        console.log('🔄 refreshAiSidebar called');
+        window.loadSidebarAnalytics();
+        window.loadSidebarAchievements();
+    };
+    
+    // Запускаем СРАЗУ при загрузке скрипта
+    console.log('🚀 Starting AI sidebar immediately...');
+    
+    // Пробуем несколько раз с интервалом
+    let attempts = 0;
+    const maxAttempts = 15;
+    
+    function tryLoad() {
+        attempts++;
+        console.log(`🔄 Attempt ${attempts}/${maxAttempts}`);
+        
+        // Проверяем что элементы существуют
+        const loadingEl = document.getElementById('ai-sidebar-loading');
+        const contentEl = document.getElementById('ai-sidebar-content');
+        
+        if (loadingEl && contentEl) {
+            console.log('✅ Sidebar elements found, loading data...');
+            window.loadSidebarAnalytics();
+            window.loadSidebarAchievements();
+        } else if (attempts < maxAttempts) {
+            console.log('⏳ Sidebar elements not ready, retrying in 300ms...');
+            setTimeout(tryLoad, 300);
+        } else {
+            console.error('❌ Sidebar elements not found after', maxAttempts, 'attempts');
+        }
+    }
+    
+    // Первый запуск сразу
+    tryLoad();
+    
+    // Кнопка сворачивания
+    window.toggleAiSidebar = function() {
+        const sidebar = document.querySelector('.ai-sidebar');
+        if (sidebar) {
+            sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
+        }
+    };
+})();
+</script>

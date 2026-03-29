@@ -340,24 +340,27 @@ async def get_admin_stats(
     if not is_admin(admin_email, session):
         raise HTTPException(status_code=403, detail="Требуются права администратора")
     
-    # Подсчеты
-    total_users = session.exec(select(User)).count()
-    total_songs = session.exec(select(Song)).count()
-    total_artists = session.exec(select(Artist)).count()
-    total_languages = session.exec(select(Language)).count()
+    # Подсчеты - ИСПРАВЛЕНО: используем len() вместо .count()
+    users = session.exec(select(User)).all()
+    songs = session.exec(select(Song)).all()
+    artists = session.exec(select(Artist)).all()
+    languages = session.exec(select(Language)).all()
+    
+    total_users = len(users)  # ← ИСПРАВЛЕНО
+    total_songs = len(songs)  # ← ИСПРАВЛЕНО
+    total_artists = len(artists)  # ← ИСПРАВЛЕНО
+    total_languages = len(languages)  # ← ИСПРАВЛЕНО
     
     # Пользователи с прогрессом
     users_with_progress = 0
     total_learned_songs = 0
     
-    users = session.exec(select(User)).all()
     for user in users:
         if user.learned_songs:
             users_with_progress += 1
             total_learned_songs += len(user.learned_songs)
     
     # Языки с количеством песен
-    songs = session.exec(select(Song)).all()
     songs_by_language = {}
     for song in songs:
         lang = song.language

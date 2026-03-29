@@ -11,6 +11,54 @@
 </div>
 {% endif %}
 
+<!-- Принудительное обновление AI-панели -->
+<script>
+// Ждём полной загрузки страницы и AI-панели
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📄 Songs page DOMContentLoaded');
+    
+    // Пробуем обновить AI-панель несколько раз
+    let attempts = 0;
+    const maxAttempts = 10;
+    
+    function tryRefresh() {
+        attempts++;
+        console.log(`🔄 Attempt ${attempts}/${maxAttempts} to refresh AI panel`);
+        
+        if (typeof window.refreshAiSidebar === 'function') {
+            console.log('✅ Calling refreshAiSidebar()');
+            window.refreshAiSidebar();
+        } else {
+            // Загружаем данные напрямую
+            const userId = {{ user_id | default('null') }};
+            if (userId && userId !== 'null') {
+                console.log('📡 Fetching analytics directly for user', userId);
+                fetch(`/api/analytics/user/${userId}/summary?t=${Date.now()}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        console.log('✅ Direct analytics load:', data);
+                        // Обновляем элементы напрямую
+                        const el = document.getElementById('sidebar-songs');
+                        if (el) el.textContent = data.total_songs_learned || 0;
+                        const el2 = document.getElementById('sidebar-level');
+                        if (el2) el2.textContent = data.level || 1;
+                        const el3 = document.getElementById('sidebar-exp');
+                        if (el3) el3.textContent = data.experience_points || 0;
+                    })
+                    .catch(e => console.error('❌ Direct load error:', e));
+            }
+            
+            if (attempts < maxAttempts) {
+                setTimeout(tryRefresh, 500);
+            }
+        }
+    }
+    
+    // Первый запуск через 0.5 секунды
+    setTimeout(tryRefresh, 500);
+});
+</script>
+
 {% for song in songs %}
 <div class="song-card" id="song-{{ song.id }}" {% if song.id in learned_song_ids %}style="background: #e8f5e8;"{% endif %}>
     <div class="song-title">

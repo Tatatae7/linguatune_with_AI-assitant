@@ -48,6 +48,7 @@
             padding: 20px;
             border-radius: 10px;
             margin-bottom: 20px;
+            margin-right: 20px; /* Уменьшили отступ для AI-панели */
         }
         .song-card {
             border: 1px solid #ddd;
@@ -105,6 +106,7 @@
     <div class="nav">
         <a href="/">Главная</a>
         <a href="/songs">Все песни</a>
+        <a href="/recommendations">✨ Рекомендации</a>
         <a href="/languages">Языки</a>
         <a href="/progress">Прогресс</a>
         <a href="/profile">Мой профиль</a>
@@ -113,7 +115,7 @@
             <span class="user-info">👤 {{ user_email }} | <a href="/logout" style="color: #666;">Выйти</a></span>
         {% else %}
             <span class="user-info">
-                <a href="/login" style="color: #666;">Войти</a> | 
+                <a href="/login" style="color: #666;">Войти</a> |
                 <a href="/register" style="color: #666;">Регистрация</a>
             </span>
         {% endif %}
@@ -123,8 +125,13 @@
         {% if message %}
             <div class="message {{ message_type }}">{{ message }}</div>
         {% endif %}
-        
+
         {% block content %}{% endblock %}
     </div>
+
+    <!-- AI-панель справа -->
+    {% if user_id %}
+        {% include 'includes/ai_sidebar.html' %}
+    {% endif %}
 </body>
 </html>

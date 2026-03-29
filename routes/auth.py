@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
 from database.connection import get_session
-from models.users import User
+from models.users import User, UserCreate
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
@@ -27,10 +27,12 @@ class PasswordChangeModel(BaseModel):
 # ========== ЭНДПОИНТЫ ==========
 @auth_router.post("/signup")
 async def sign_new_user(
-    user_data: User, 
+    user_data: UserCreate,  # ← ВАЖНО: используем UserCreate, а не User!
     session: Session = Depends(get_session)
 ) -> dict:
-    """Регистрация нового пользователя через API"""
+    """Регистрация нового пользователя (только email и пароль)"""
+    
+    print(f"🔍 Регистрация: {user_data.email}")
     
     # Проверяем существование пользователя
     existing_user = session.exec(
@@ -43,15 +45,12 @@ async def sign_new_user(
             detail="Пользователь с таким email уже существует"
         )
     
-    # Создаем нового пользователя
+    # Создаем нового пользователя с ТОЛЬКО email и паролем
     new_user = User(
         email=user_data.email,
         password=user_data.password,
-        full_name=user_data.full_name,
-        username=user_data.username,
-        current_language=user_data.current_language,
-        learned_songs=user_data.learned_songs or [],
-        favorite_songs=user_data.favorite_songs or []
+        # Остальные поля остаются None/пустыми по умолчанию
+        learned_songs=[]
     )
     
     session.add(new_user)
@@ -59,9 +58,11 @@ async def sign_new_user(
     session.refresh(new_user)
     
     return {
+        "success": True,
         "message": "Пользователь успешно зарегистрирован!",
         "email": new_user.email,
-        "user_id": new_user.id
+        "user_id": new_user.id,
+        "learned_songs": []  # Всегда пустой при регистрации
     }
 
 @auth_router.post("/signin")
@@ -163,7 +164,6 @@ async def get_user_info(
         "username": user.username,
         "current_language": user.current_language,
         "learned_songs": user.learned_songs or [],
-        "favorite_songs": user.favorite_songs or [],
         "user_id": user.id
     }
 
